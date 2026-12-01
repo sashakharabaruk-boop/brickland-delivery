@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Калькулятор доставки — Brickland</title>
+<meta name="description" content="Калькулятор вартості доставки облицювальної цегли Brickland. Тарифи, вага, історія перевезень.">
+<meta name="theme-color" content="#b8431f" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171310" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Brickland Доставка">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
+<style>
+:root{--bg:#faf8f5;--card:#fff;--ink:#1f1a17;--mute:#6b625b;--line:#e6e0d9;--accent:#b8431f;--accent-ink:#fff;--ok:#0b7a43;--warn:#b3261e;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171310;--card:#221c18;--ink:#f3eee9;--mute:#a79d94;--line:#3a312b;--accent:#e0663f;--accent-ink:#1a0f0a;--ok:#4cc98a;--warn:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171310;--card:#221c18;--ink:#f3eee9;--mute:#a79d94;--line:#3a312b;--accent:#e0663f;--accent-ink:#1a0f0a;--ok:#4cc98a;--warn:#ff8a80;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:26px;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 16px}
+.grid{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:760px){.grid{grid-template-columns:1.1fr .9fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+h2{font-size:16px;margin:0 0 14px}
+label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
+input,select{width:100%;padding:10px 12px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.check{display:flex;gap:8px;align-items:center;margin-top:14px;color:var(--ink);font-size:15px}
+.check input{width:auto}
+.price{font-size:44px;font-weight:700;color:var(--accent);line-height:1.1;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.note{color:var(--mute);font-size:14px;margin:0}
+.warn{color:var(--warn);font-size:14px;margin:8px 0 0}
+dl{margin:0}
+.line{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.line:first-child{border-top:0}
+.line dt{color:var(--mute)}
+.line dd{margin:0;font-weight:600}
+.pos{color:var(--ok)}.neg{color:var(--warn)}
+button{font:inherit;cursor:pointer;border-radius:8px;padding:9px 14px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600;width:100%;margin-top:12px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:12px;margin-bottom:12px}
+.tabs{display:flex;gap:6px;margin:0 0 16px;flex-wrap:wrap}
+.tabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px}
+th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{color:var(--mute);font-weight:600}
+td input{width:110px;padding:6px 8px}
+td input.rg{width:68px}
+.rgw{display:flex;gap:4px}
+.set{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;margin-bottom:16px;max-width:460px}
+.set input{width:110px}
+.stat{display:flex;gap:24px;flex-wrap:wrap;margin-bottom:12px}
+.stat b{display:block;font-size:22px}
+textarea{width:100%;padding:10px 12px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px}
+.wide{min-width:220px}
+.bar{height:8px;background:var(--accent);border-radius:4px}
+.due{color:var(--warn)!important;font-weight:600}
+.topctl{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.theme{position:relative;display:inline-grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px;background:var(--line);border-radius:999px;--i:1}
+.theme .thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:999px;background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.18),0 2px 8px rgba(0,0,0,.10);transform:translateX(calc(var(--i)*100%));transition:transform .28s cubic-bezier(.3,.7,.2,1)}
+.theme button{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;background:transparent;border-radius:999px;min-height:38px;padding:6px 14px;font-size:14px;color:var(--mute);transition:color .2s}
+.theme button[aria-checked="true"]{color:var(--ink);font-weight:600}
+.theme svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.theme .fill{fill:currentColor;stroke:none}
+.theme button[data-th="light"][aria-checked="true"] svg{stroke:#e0a100}
+.theme button[data-th="dark"][aria-checked="true"] svg{stroke:#6c7bff;fill:#6c7bff33}
+.theme button[aria-checked="true"] .fill{fill:var(--accent)}
+@media(max-width:480px){.theme button span{display:none}.theme button{padding:6px 12px}}
+@media(prefers-reduced-motion:reduce){.theme .thumb,.theme button{transition:none}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div>
+      <h1>Калькулятор доставки</h1>
+      <p class="sub">Brickland · облицювальна цегла</p>
+    </div>
+    <div class="topctl">
+      <div class="theme" role="radiogroup" aria-label="Тема">
+        <span class="thumb" aria-hidden="true"></span>
+        <button type="button" role="radio" data-th="light" title="Світла тема"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><span>Світла</span></button>
+        <button type="button" role="radio" data-th="auto" title="Як у системі"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" class="fill"/></svg><span>Авто</span></button>
+        <button type="button" role="radio" data-th="dark" title="Темна тема"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span>Темна</span></button>
+      </div>
+      <label class="check" style="margin:0"><input type="checkbox" id="mgr"> Режим менеджера</label>
+    </div>
+  </div>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-tab="calc" aria-selected="true">Калькулятор</button>
+    <button role="tab" data-tab="wt" aria-selected="false">Вага замовлення</button>
+    <button role="tab" data-tab="hist" aria-selected="false">Історія</button>
+    <button role="tab" data-tab="car" aria-selected="false" class="logist">Перевізники</button>
+    <button role="tab" data-tab="tar" aria-selected="false" class="logist">Тарифи</button>
+  </div>
+  <p class="note" id="mode-note" style="margin-bottom:12px"></p>
+
+  <div id="tab-calc" class="grid">
+    <section class="card">
+      <h2>Параметри доставки</h2>
+      <label for="obl">Область</label>
+      <select id="obl"></select>
+      <label for="to">Місто або населений пункт</label>
+      <input id="to" type="text" list="cities" placeholder="Почніть вводити, наприклад, Львів" autocomplete="off"><datalist id="cities"></datalist><p class="note" id="dnote" style="margin-top:6px"></p><button type="button" id="saveKm" style="margin-top:8px">Запам’ятати відстань для цього міста</button> <a id="gmap" href="https://www.google.com/maps" target="_blank" rel="noopener" style="margin-left:8px;color:var(--accent)">Відкрити маршрут у Google Maps</a>
+      <div class="row">
+        <div><label for="km">Відстань, км</label><input id="km" type="number" min="0" step="1" inputmode="numeric" value="300"></div>
+        <div><label for="truck">Тип авто</label><select id="truck"></select></div>
+      </div>
+      <div class="row">
+        <div><label for="pal">Піддонів</label><input id="pal" type="number" min="0" step="1" inputmode="numeric" value="20"></div>
+        <div><label for="w">Вага, т</label><input id="w" type="number" min="0" step="0.1" inputmode="decimal" value="20"></div>
+      </div>
+      <label for="src" class="logist">Джерело тарифу</label>
+      <select id="src" class="logist">
+        <option value="own">Наш тариф по області</option>
+        <option value="market">Середня ціна Della/Lardi</option>
+      </select>
+      
+      <p class="warn" id="cap" hidden></p>
+      <p class="note" id="sugg" style="margin-top:8px"></p>
+      <label for="bo">Вартість замовлення (цегла), грн</label><input id="bo" type="number" min="0" step="100" inputmode="numeric" placeholder="необов’язково">
+      <details style="margin-top:12px"><summary>Дані замовлення (для історії)</summary>
+        <div class="row"><div><label for="ld">Дата завантаження</label><input id="ld" type="date"></div><div><label for="ud">Дата розвантаження</label><input id="ud" type="date"></div></div>
+        <label for="cl">Клієнт</label><input id="cl" type="text">
+        <label for="ord">Номер замовлення (KeyCRM)</label><input id="ord" type="text">
+        <div class="logist"><label for="car">Перевізник</label><input id="car" type="text" list="carriers" autocomplete="off"><datalist id="carriers"></datalist>
+        <label for="ph">Телефон перевізника</label><input id="ph" type="tel"></div>
+      </details>
+    </section>
+    <section class="card">
+      <h2>Вартість для клієнта</h2>
+      <div class="price" id="client">0 грн</div>
+      <p class="note" id="route">Введіть відстань, щоб побачити ціну.</p>
+      <p class="note" id="tot" style="margin-top:6px"></p>
+      <div id="cmpt" style="margin-top:14px"></div>
+      <button class="primary" id="copy" type="button">Скопіювати для клієнта</button>
+      <div class="logist"><button class="primary" id="ctext" type="button" style="background:var(--card);color:var(--ink);border-color:var(--line)">Скопіювати текст для перевізника</button></div>
+      <div class="logist">
+        <h2 style="margin-top:22px">Для логіста</h2>
+        <dl>
+          <div class="line"><dt>Ставка</dt><dd id="rate">—</dd></div>
+          <div class="line"><dt>Вартість перевізника</dt><dd id="carrier">0 грн</dd></div>
+          
+          
+        </dl>
+        <p class="note" id="cmp" style="margin-top:8px"></p>
+      </div>
+      <button class="primary" id="saveTrip" type="button" style="background:var(--card);color:var(--ink);border-color:var(--line)">Зберегти в історію</button>
+    </section>
+  </div>
+
+  <section id="tab-wt" class="card" hidden>
+    <h2>Вага замовлення</h2>
+    <p class="note" id="wt-hint" style="margin-bottom:12px">Додайте скриншот замовлення (кнопкою або вставкою Ctrl+V), і сторінка визначить позиції й порахує вагу за довідником. Позиції можна додавати й вручну.</p>
+    <div id="wt-ai" style="margin-bottom:16px">
+      <input id="wt-file" type="file" accept="image/*">
+      <img id="wt-img" alt="Скриншот замовлення" style="max-width:100%;max-height:260px;margin-top:10px;border:1px solid var(--line);border-radius:8px" hidden>
+      <button class="primary" id="wt-run" type="button">Розпізнати скриншот</button>
+      <p class="note" id="wt-msg" style="margin-top:8px"></p>
+    </div>
+    <div class="wrap"><table><thead><tr><th>Позиція</th><th>К-сть</th><th>Одиниця</th><th>кг/од.</th><th>Вага, кг</th><th></th></tr></thead><tbody id="wt-body"></tbody></table></div>
+    <button type="button" id="wt-add" style="margin-top:8px">+ Додати позицію</button>
+    <div class="stat" style="margin-top:16px"><div><b id="wt-kg">0 кг</b>загальна вага</div><div><b id="wt-t">0 т</b>у тоннах</div></div>
+    <button class="primary" id="wt-send" type="button">Передати вагу в калькулятор</button>
+    <details style="margin-top:24px"><summary>Довідник ваги позицій</summary>
+      <p class="note" style="margin:8px 0">Для кожної позиції вкажіть назву (як у замовленні), одиницю виміру й вагу однієї одиниці в кг.</p>
+      <div class="wrap"><table><thead><tr><th>Назва</th><th>Одиниця</th><th>кг</th><th></th></tr></thead><tbody id="cat-body"></tbody></table></div>
+      <button type="button" id="cat-add" style="margin-top:8px">+ Додати позицію</button>
+      <label for="cat-bulk">Додати списком (кожен рядок: Назва | одиниця | кг)</label>
+      <textarea id="cat-bulk" rows="4" placeholder="Цегла облицювальна М-150 | шт | 3,6"></textarea>
+      <button type="button" id="cat-bulk-btn" style="margin-top:8px">Додати зі списку</button>
+    </details>
+  </section>
+
+  <section id="tab-hist" class="card" hidden>
+    <h2>Історія перевезень</h2>
+    <div id="upc"></div>
+    <div class="stat" id="stat"></div>
+    <button type="button" id="xls" class="logist" style="margin-bottom:12px">Копіювати таблицю для Excel</button>
+    <div class="row" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:12px"><div><label for="fq">Пошук</label><input id="fq" type="text" placeholder="Місто, клієнт, перевізник"></div><div><label for="fs">Статус</label><select id="fs"><option value="">Усі</option><option>Шукаємо транспорт</option><option>Погоджено</option><option>Доставлено</option></select></div><div><label for="fa">Від</label><input id="fa" type="date"></div><div><label for="fz">До</label><input id="fz" type="date"></div></div>
+    <div class="wrap"><table>
+      <thead><tr><th>Дата</th><th>Куди</th><th>Область</th><th>км</th><th>т</th><th>Ціна для клієнта</th><th>Клієнт</th><th>№ зам.</th><th class="logist">Перевізник</th><th class="logist">Телефон</th><th>Статус</th><th class="logist">Розрах. перевізника</th><th class="logist">Факт перевізника</th><th class="logist">Економія</th><th></th></tr></thead>
+      <tbody id="hbody"></tbody>
+    </table></div>
+    <p class="note" id="hempty" hidden>Поки що немає збережених перевезень.</p>
+    <div class="logist" style="margin-top:24px"><h2>Звіт по місяцях</h2><div id="mrep"></div></div>
+    <div class="logist" style="margin-top:24px">
+      <h2>Середня фактична ставка за рейсами, грн/км</h2>
+      <div class="wrap"><table><thead><tr><th>Область</th><th>Авто</th><th>Рейсів</th><th>Факт</th><th>Ваш тариф («від»)</th><th>Різниця</th></tr></thead><tbody id="abody"></tbody></table></div>
+      <p class="note" id="aempty" hidden>Вкажіть «Факт перевізника» в історії, щоб побачити середні ставки.</p>
+    </div>
+  </section>
+
+  <section id="tab-tar" class="card logist" hidden>
+    <h2>Тарифи по областях, грн/км</h2>
+    
+    <p class="note" style="margin-bottom:12px">Вкажіть ціну за км для кожного типу авто: «від» і «до» (якщо ціна одна, поле «до» залиште порожнім). «Ринок» — середня ціна з Della/Lardi, яку ви вносите вручну (дата оновлення зберігається автоматично).</p>
+    <div class="set" id="gset"></div>
+    <div class="wrap"><table>
+      <thead id="thead"></thead>
+      <tbody id="tbody"></tbody>
+    </table></div>
+  </section>
+  <section id="tab-car" class="card logist" hidden><h2>Перевізники</h2><p class="note" style="margin-bottom:12px">Список формується з історії перевезень. Коментарі бачать усі, хто має доступ до сторінки.</p><div class="wrap"><table><thead><tr><th>Перевізник</th><th>Телефон</th><th>Рейсів</th><th>Середній факт</th><th>Останній рейс</th><th>Коментар</th></tr></thead><tbody id="cbody"></tbody></table></div><p class="note" id="cempty" hidden>Додайте рейси з вказаним перевізником, і тут з’явиться довідник.</p></section>
+  <p class="note" id="stor" style="margin-top:16px"></p>
+</main>
+
+<script>
+var OBL=["Вінницька","Волинська","Дніпропетровська","Донецька","Житомирська","Закарпатська","Запорізька","Івано-Франківська","Київська","м. Київ","Кіровоградська","Луганська","Львівська","Миколаївська","Одеська","Полтавська","Рівненська","Сумська","Тернопільська","Харківська","Херсонська","Хмельницька","Черкаська","Чернівецька","Чернігівська"];
+var CITIES="Хутір-Будилів|Івано-Франківська|48.424|25.506;Снятин|Івано-Франківська|48.45|25.04;Вінниця|Вінницька|49.23|28.47;Жмеринка|Вінницька|49.04|28.11;Могилів-Подільський|Вінницька|48.45|27.80;Хмільник|Вінницька|49.56|27.97;Гайсин|Вінницька|48.81|29.38;Тульчин|Вінницька|48.68|28.85;Луцьк|Волинська|50.75|25.34;Ковель|Волинська|51.22|24.71;Нововолинськ|Волинська|50.73|24.16;Володимир|Волинська|50.85|24.32;Дніпро|Дніпропетровська|48.46|35.05;Кривий Ріг|Дніпропетровська|47.91|33.39;Кам’янське|Дніпропетровська|48.51|34.60;Нікополь|Дніпропетровська|47.57|34.40;Павлоград|Дніпропетровська|48.53|35.87;Новомосковськ|Дніпропетровська|48.63|35.26;Краматорськ|Донецька|48.72|37.56;Слов’янськ|Донецька|48.87|37.62;Житомир|Житомирська|50.25|28.66;Бердичів|Житомирська|49.89|28.60;Коростень|Житомирська|50.95|28.64;Новоград-Волинський|Житомирська|50.59|27.62;Малин|Житомирська|50.77|29.24;Ужгород|Закарпатська|48.62|22.29;Мукачево|Закарпатська|48.44|22.72;Хуст|Закарпатська|48.18|23.30;Берегове|Закарпатська|48.20|22.64;Виноградів|Закарпатська|48.14|23.03;Чоп|Закарпатська|48.43|22.20;Запоріжжя|Запорізька|47.84|35.14;Івано-Франківськ|Івано-Франківська|48.92|24.71;Калуш|Івано-Франківська|49.04|24.37;Коломия|Івано-Франківська|48.53|25.04;Надвірна|Івано-Франківська|48.63|24.58;Болехів|Івано-Франківська|49.05|23.85;Біла Церква|Київська|49.80|30.12;Бровари|Київська|50.51|30.79;Бориспіль|Київська|50.35|30.95;Ірпінь|Київська|50.52|30.25;Буча|Київська|50.55|30.22;Васильків|Київська|50.18|30.32;Фастів|Київська|50.08|29.92;Обухів|Київська|50.11|30.62;Вишневе|Київська|50.39|30.36;Переяслав|Київська|50.07|31.45;Київ|м. Київ|50.45|30.52;Кропивницький|Кіровоградська|48.51|32.26;Олександрія|Кіровоградська|48.67|33.12;Світловодськ|Кіровоградська|49.05|33.24;Знам’янка|Кіровоградська|48.72|32.67;Львів|Львівська|49.84|24.03;Стрий|Львівська|49.26|23.85;Дрогобич|Львівська|49.35|23.51;Червоноград|Львівська|50.38|24.23;Золочів|Львівська|49.80|24.90;Самбір|Львівська|49.52|23.20;Броди|Львівська|50.08|25.15;Трускавець|Львівська|49.28|23.51;Борислав|Львівська|49.28|23.43;Миколаїв|Миколаївська|46.98|32.00;Первомайськ|Миколаївська|48.04|30.85;Вознесенськ|Миколаївська|47.57|31.33;Южноукраїнськ|Миколаївська|47.82|31.18;Одеса|Одеська|46.48|30.73;Ізмаїл|Одеська|45.35|28.84;Чорноморськ|Одеська|46.30|30.65;Білгород-Дністровський|Одеська|46.19|30.35;Подільськ|Одеська|47.75|29.53;Роздільна|Одеська|46.41|30.08;Полтава|Полтавська|49.59|34.55;Кременчук|Полтавська|49.07|33.42;Лубни|Полтавська|50.02|33.00;Миргород|Полтавська|49.97|33.60;Горішні Плавні|Полтавська|49.01|33.65;Пирятин|Полтавська|50.24|32.51;Рівне|Рівненська|50.62|26.25;Дубно|Рівненська|50.40|25.74;Костопіль|Рівненська|50.88|26.45;Сарни|Рівненська|51.34|26.60;Здолбунів|Рівненська|50.51|26.25;Суми|Сумська|50.91|34.80;Конотоп|Сумська|51.24|33.20;Шостка|Сумська|51.87|33.48;Охтирка|Сумська|50.31|34.90;Глухів|Сумська|51.68|33.91;Лебедин|Сумська|50.58|34.49;Тернопіль|Тернопільська|49.55|25.59;Чортків|Тернопільська|49.02|25.80;Кременець|Тернопільська|50.10|25.73;Збараж|Тернопільська|49.66|25.77;Бережани|Тернопільська|49.44|24.93;Харків|Харківська|49.99|36.23;Чугуїв|Харківська|49.84|36.69;Лозова|Харківська|48.89|36.32;Куп’янськ|Харківська|49.71|37.62;Люботин|Харківська|49.95|35.93;Херсон|Херсонська|46.64|32.62;Хмельницький|Хмельницька|49.42|26.99;Кам’янець-Подільський|Хмельницька|48.68|26.58;Шепетівка|Хмельницька|50.18|27.06;Нетішин|Хмельницька|50.34|26.64;Старокостянтинів|Хмельницька|49.76|27.20;Славута|Хмельницька|50.30|26.87;Красилів|Хмельницька|49.65|26.97;Черкаси|Черкаська|49.44|32.06;Умань|Черкаська|48.75|30.22;Сміла|Черкаська|49.23|31.89;Золотоноша|Черкаська|49.67|32.04;Канів|Черкаська|49.75|31.47;Чернівці|Чернівецька|48.29|25.94;Хотин|Чернівецька|48.52|26.50;Новодністровськ|Чернівецька|48.58|27.43;Кіцмань|Чернівецька|48.38|25.74;Чернігів|Чернігівська|51.50|31.29;Ніжин|Чернігівська|51.05|31.89;Прилуки|Чернігівська|50.59|32.39;Новгород-Сіверський|Чернігівська|51.99|33.26;Бахмач|Чернігівська|51.18|32.82;Мена|Чернігівська|51.52|32.21".split(";").map(function(s){var p=s.split("|");return [p[0],p[1],+p[2],+p[3]];});
+var TAR={"Вінницька":[50,60,35,40,26,30],"Волинська":[50,60,35,40,25,30],"Дніпропетровська":[55,65,40,45,30,36],"Житомирська":[50,50,35,40,28,33],"Закарпатська":[60,70,42,50,32,36],"Запорізька":[55,65,40,45,32,36],"Івано-Франківська":[60,70,38,45,30,36],"Київська":[50,55,38,45,28,32],"м. Київ":[50,55,38,45,28,32],"Кіровоградська":[55,65,40,45,32,36],"Львівська":[50,60,35,40,26,32],"Миколаївська":[65,75,42,48,33,38],"Одеська":[65,75,42,48,33,38],"Полтавська":[65,75,42,48,33,38],"Рівненська":[50,60,35,40,27,32],"Сумська":[65,75,40,48,33,38],"Тернопільська":[50,60,38,45,26,32],"Харківська":[60,70,40,48,33,38],"Хмельницька":[50,60,35,40,26,32],"Черкаська":[55,65,38,45,30,35],"Чернівецька":[60,70,38,45,30,36],"Чернігівська":[55,65,40,45,32,38]};
+function defCfg(){var o={};OBL.forEach(function(n){var t=TAR[n]||[0,0,0,0,0,0];o[n]={rates:[t[0],t[2],t[4]],ratesMax:[t[1],t[3],t[5]],market:[0,0,0],marketMax:[0,0,0],mdate:""};});
+  return {oblasts:o,trucks:[{name:"Тент 20 т",cap:20},{name:"Авто 10 т",cap:10},{name:"Авто 5 т",cap:5}],man:2500,margin:15,palW:1,roadK:1.25,warehouse:"Хутір-Будилів",dist:{},places:{},carNotes:{},products:[]};}
+function merge(c){var d=defCfg();if(!c)return d;
+  var old=(c.trucks&&c.trucks.length)?c.trucks:d.trucks;
+  d.trucks=old.map(function(t){return {name:t.name,cap:t.cap};});
+  var N=d.trucks.length;
+  OBL.forEach(function(n){var s=(c.oblasts||{})[n]||{},o=d.oblasts[n];
+    var rs=Array.isArray(s.rates)?s.rates:(typeof s.rate==="number"?old.map(function(t){return Math.round(s.rate*(t.coef||1));}):o.rates);
+    var ms=Array.isArray(s.market)?s.market:(typeof s.market==="number"&&s.market>0?old.map(function(t){return Math.round(s.market*(t.coef||1));}):o.market);
+    var rx=Array.isArray(s.ratesMax)?s.ratesMax:rs,mx=Array.isArray(s.marketMax)?s.marketMax:ms;
+    o.rates=[];o.market=[];o.ratesMax=[];o.marketMax=[];
+    for(var i=0;i<N;i++){var a1=+rs[i]||0,b1=+rx[i]||0,c1=+ms[i]||0,d1=+mx[i]||0;o.rates.push(a1);o.ratesMax.push(Math.max(a1,b1));o.market.push(c1);o.marketMax.push(Math.max(c1,d1));}
+    o.mdate=s.mdate||"";});
+  ["man","margin","palW","roadK"].forEach(function(k){if(typeof c[k]==="number")d[k]=c[k];});if(c.dist&&typeof c.dist==="object")d.dist=c.dist;if(c.places&&typeof c.places==="object")d.places=c.places;if(c.carNotes&&typeof c.carNotes==="object")d.carNotes=c.carNotes;if(Array.isArray(c.products))d.products=c.products.map(function(p){return {name:String(p.name||""),unit:String(p.unit||""),kg:+p.kg||0};});return d;}
+
+var $=function(id){return document.getElementById(id);};
+var fmt=function(n){return Math.round(n).toLocaleString("uk-UA")+" грн";};
+var cfg=defCfg(),trips=[],db=null,cfgRef=null,tripsCol=null,chain=Promise.resolve(),timer=null,calcOut={};
+
+function el(tag,props,kids){var e=document.createElement(tag);Object.keys(props||{}).forEach(function(k){e[k]=props[k];});(kids||[]).forEach(function(c){e.appendChild(typeof c==="string"?document.createTextNode(c):c);});return e;}
+
+/* ---------- storage ---------- */
+function lsGet(k,d){try{var r=localStorage.getItem(k);return r?JSON.parse(r):d;}catch(e){return d;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function saveCfg(){clearTimeout(timer);timer=setTimeout(function(){
+  if(cfgRef){chain=chain.then(function(){return cfgRef.set(cfg);}).catch(function(){$("stor").textContent="Не вдалося зберегти тарифи. Перевірте права доступу.";});}
+  else lsSet("brickland-cfg-v2",cfg);},500);}
+async function init(){
+  try{if(window.claude&&claude.use)db=await claude.use("db");}catch(e){db=null;}
+  if(db){
+    $("stor").textContent="Дані зберігаються у спільному сховищі, їх бачать усі, хто має доступ до сторінки.";
+    cfgRef=db.doc("config/main");tripsCol=db.collection("trips");
+    cfgRef.onSnapshot(function(s){if(s.exists){cfg=merge(s.data());}renderCfg(false);calc();},function(){});
+    tripsCol.orderBy("ts","desc").limit(200).onSnapshot(function(s){
+      trips=s.docs.map(function(d){return Object.assign({id:d.id},d.data());});renderHist();},function(){});
+  }else{
+    $("stor").textContent="Спільне сховище недоступне: тарифи й історія зберігаються лише в цьому браузері.";
+    cfg=merge(lsGet("brickland-cfg-v2",null));trips=lsGet("brickland-trips-v2",[]);renderCfg(true);renderHist();calc();
+  }
+}
+
+/* ---------- config UI ---------- */
+function numInput(val,step,on){var i=el("input",{type:"number",min:0,step:step,value:val});i.addEventListener("input",function(){on(+i.value||0);saveCfg();calc();});return i;}
+function renderCfg(force){
+  if(typeof fillList==="function")fillList();if(typeof renderCatalog==="function"&&!$("tab-wt").contains(document.activeElement))renderCatalog();var oSel=$("obl"),keep=oSel.value;
+  if(oSel.options.length!==OBL.length){OBL.forEach(function(n){oSel.appendChild(el("option",{value:n,textContent:n}));});oSel.value="Львівська";}
+  else oSel.value=keep;
+  var tSel=$("truck"),tk=tSel.value;tSel.innerHTML="";
+  cfg.trucks.forEach(function(t,i){tSel.appendChild(el("option",{value:i,textContent:t.name}));});
+  if(tk&&cfg.trucks[+tk])tSel.value=tk;
+  if(!force&&$("tab-tar").contains(document.activeElement))return;
+  var g=$("gset");g.innerHTML="";
+  [["Вага піддону, т","palW",0.05],["Коефіцієнт доріг до відстані по прямій","roadK",0.01]].forEach(function(r){
+    g.appendChild(el("span",{textContent:r[0]}));g.appendChild(numInput(cfg[r[1]],r[2],function(v){cfg[r[1]]=v;}));});
+
+  var N=cfg.trucks.length,th=$("thead");th.innerHTML="";
+  th.appendChild(el("tr",{},[el("th",{textContent:"Область",rowSpan:2}),el("th",{textContent:"Наш тариф (від – до), грн/км",colSpan:N}),el("th",{textContent:"Ринок Della/Lardi (від – до), грн/км",colSpan:N}),el("th",{textContent:"Оновлено",rowSpan:2})]));
+  var h2=[];cfg.trucks.concat(cfg.trucks).forEach(function(t){h2.push(el("th",{textContent:t.name}));});
+  th.appendChild(el("tr",{},h2));
+  var tb=$("tbody");tb.innerHTML="";
+  OBL.forEach(function(n){var o=cfg.oblasts[n];var dcell=el("td",{textContent:o.mdate||"—"});
+    var cells=[el("td",{textContent:n})];
+    cfg.trucks.forEach(function(t,i){cells.push(rng(o.rates,o.ratesMax,i));});
+    cfg.trucks.forEach(function(t,i){cells.push(rng(o.market,o.marketMax,i,function(){o.mdate=new Date().toISOString().slice(0,10);dcell.textContent=o.mdate;}));});
+    cells.push(dcell);tb.appendChild(el("tr",{},cells));});
+}
+
+function rng(minA,maxA,i,after){
+  var a=numInput(minA[i]||"",1,function(v){minA[i]=v;if(after)after();}),b=numInput(maxA[i]||"",1,function(v){maxA[i]=v;if(after)after();});
+  a.className=b.className="rg";a.placeholder="від";b.placeholder="до";a.title="від, грн/км";b.title="до, грн/км";
+  return el("td",{},[el("div",{className:"rgw"},[a,b])]);}
+function rangeTxt(a,b){return b>a?"від "+Math.round(a).toLocaleString("uk-UA")+" до "+fmt(b):fmt(a);}
+/* ---------- calculator ---------- */
+function calc(){
+  var km=+$("km").value||0,w=+$("w").value||0,n=$("obl").value;
+  var ti=+$("truck").value||0;if(!cfg.trucks[ti])ti=0;
+  var tr=cfg.trucks[ti],o=cfg.oblasts[n]||{rates:[],market:[]};
+  var own=o.rates[ti]||0,ownHi=Math.max(own,(o.ratesMax||[])[ti]||0),mk=o.market[ti]||0,mkHi=Math.max(mk,(o.marketMax||[])[ti]||0);
+  var useMarket=$("src").value==="market"&&mk>0;
+  var rate=useMarket?mk:own,rateHi=useMarket?mkHi:ownHi;
+  var sf=1,mt=0,carrier=km*rate,carrierHi=km*rateHi,extra=0,base=carrier;
+  var client=Math.ceil(base/50)*50,clientHi=Math.max(client,Math.ceil(carrierHi/50)*50),margin=0;
+  $("client").textContent=rangeTxt(client,clientHi);$("client").style.fontSize=clientHi>client?"30px":"";$("rate").textContent=(rateHi>rate?rate+"–"+rateHi:rate)+" грн/км ("+(useMarket?"ринок":"наш тариф")+")";
+  $("carrier").textContent=rangeTxt(carrier,carrierHi);
+  var to=$("to").value.trim();
+  $("route").textContent=km>0?(to?to+", ":"")+n+(n.indexOf("м.")===0?"":" обл.")+", "+km+" км, "+w+" т, "+tr.name:"Введіть відстань, щоб побачити ціну.";
+  var cmp=$("cmp");cmp.textContent="";
+  if(mk>0&&own>0){var d=(mk-own)*km;
+    cmp.textContent=d>0?"Ринок дорожчий за ваш тариф на "+fmt(d)+" (дані від "+(o.mdate||"—")+")":d<0?"Ринок дешевший за ваш тариф на "+fmt(-d)+" (дані від "+(o.mdate||"—")+")":"Ринок збігається з вашим тарифом";}
+  else if(!mk)cmp.textContent="Для цієї області й типу авто немає ринкової ціни. Внесіть її у вкладці «Тарифи».";
+  var srt=cfg.trucks.slice().sort(function(a,b){return a.cap-b.cap;}),fit=srt.filter(function(t){return t.cap>=w;})[0],mxT=srt[srt.length-1],sg=$("sugg");
+  sg.textContent=w>0?(fit?"Для "+w+" т підходить: "+fit.name+(fit.name!==tr.name?" (зараз обрано "+tr.name+").":"."):"Вага більша за "+mxT.cap+" т: потрібно "+Math.ceil(w/mxT.cap)+" × "+mxT.name+" або кілька рейсів."):"";
+  var cap=$("cap");if(w>tr.cap){cap.hidden=false;cap.textContent="Вага "+w+" т більша за вантажопідйомність ("+tr.cap+" т). Оберіть більше авто або кілька рейсів.";}else cap.hidden=true;
+  var cb=$("cmpt");cb.innerHTML="";
+  if(km>0&&w>0){var rws=cfg.trucks.map(function(t,i){var r=(useMarket&&o.market[i]>0)?o.market[i]:(o.rates[i]||0),n=Math.ceil(w/t.cap);return {t:t,n:n,r:r,tot:Math.ceil(n*Math.max(km*r*sf,mt)/50)*50};}).filter(function(x){return x.r>0;});
+    if(rws.length>1){var best=Math.min.apply(null,rws.map(function(x){return x.tot;})),dl2=el("dl",{});
+      rws.forEach(function(x){dl2.appendChild(el("div",{className:"line"},[el("dt",{textContent:x.n+" × "+x.t.name}),el("dd",{className:x.tot===best?"pos":"",textContent:fmt(x.tot)+(x.tot===best?" — найдешевше":"")})]));});
+      cb.appendChild(el("p",{className:"note",textContent:"Порівняння авто (за ціною «від»):"}));cb.appendChild(dl2);}}
+  var bo=+$("bo").value||0;$("tot").textContent=(bo>0&&client>0)?"Разом із замовленням: "+rangeTxt(bo+client,bo+clientHi):"";
+  calcOut={client:clientHi,clientMin:client,carrier:carrier,carrierHi:carrierHi,extra:extra,margin:margin,rate:rate,useMarket:useMarket};
+}
+function applyMode(){var m=$("mgr").checked;
+  document.querySelectorAll(".logist").forEach(function(e){e.hidden=m;});
+  $("mode-note").textContent=m?"Режим менеджера: тарифи й внутрішні цифри приховано.":"";
+  if(m&&(!$("tab-tar").hidden||!$("tab-car").hidden))showTab("calc");}
+function showTab(t){if(t==="car")renderCar();["calc","wt","hist","car","tar"].forEach(function(k){$("tab-"+k).hidden=(k!==t);});
+  document.querySelectorAll(".tabs button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.tab===t?"true":"false");});}
+
+/* ---------- history ---------- */
+var STAT=["Шукаємо транспорт","Погоджено","Доставлено"];
+function sOf(t){var v=t.status;if(!v||v==="Шукаємо перевізника")return STAT[0];if(v==="Призначено"||v==="В дорозі")return STAT[1];return v;}
+function renderHist(){
+  var b=$("hbody");b.innerHTML="";var view=trips.filter(matchF);$("hempty").hidden=trips.length>0;
+  var sumC=0,sumM=0,names={};
+  trips.forEach(function(t){if(t.carName)names[t.carName]=1;});
+  view.forEach(function(t){
+    var real=(typeof t.fact==="number"&&t.fact>0)?((t.clientMin||t.client)+t.client)/2-t.fact:null;
+    sumC+=((t.clientMin||t.client)+t.client)/2;if(real!==null)sumM+=real;
+    if(t.carName)names[t.carName]=1;
+    var fi=el("input",{type:"number",min:0,step:50,value:t.fact||""});
+    fi.addEventListener("change",function(){updTrip(t,{fact:+fi.value||0});});
+    var st=el("select",{});STAT.forEach(function(x){st.appendChild(el("option",{value:x,textContent:x}));});st.value=sOf(t);
+    st.addEventListener("change",function(){updTrip(t,{status:st.value});});
+    var del=el("button",{type:"button",textContent:"Видалити"}),rp=el("button",{type:"button",textContent:"Повторити"});rp.addEventListener("click",function(){repeatTrip(t);});
+    var armed=false;del.addEventListener("click",function(){
+      if(!armed){armed=true;del.textContent="Точно?";del.style.color="var(--warn)";del.style.borderColor="var(--warn)";
+        setTimeout(function(){armed=false;del.textContent="Видалити";del.style.color="";del.style.borderColor="";},3000);return;}
+      delTrip(t);});
+    var m=el("td",{className:"logist"+(real!==null&&real<0?" neg":" pos"),textContent:real===null?"—":fmt(real)});
+    b.appendChild(el("tr",{},[el("td",{textContent:(t.ts||"").slice(0,10)}),el("td",{textContent:t.to||"—"}),el("td",{textContent:t.obl||"—"}),
+      el("td",{textContent:String(t.km)}),el("td",{textContent:String(t.w)}),el("td",{textContent:rangeTxt(t.clientMin||t.client,t.client)}),
+      el("td",{textContent:t.cust||"—"}),el("td",{textContent:t.ord||"—"}),
+      el("td",{className:"logist",textContent:t.carName||"—"}),el("td",{className:"logist",textContent:t.phone||"—"}),el("td",{},[st]),
+      el("td",{className:"logist",textContent:rangeTxt(t.carrier,t.carrierHi||t.carrier)}),el("td",{className:"logist"},[fi]),m,el("td",{},[rp,del])]));
+  });
+  var s=$("stat");s.innerHTML="";
+  s.appendChild(el("div",{},[el("b",{textContent:String(trips.length)}),"перевезень"]));
+  s.appendChild(el("div",{},[el("b",{textContent:fmt(sumC)}),"розрахункова вартість доставок"]));
+  var mm=el("div",{className:"logist"},[el("b",{textContent:fmt(sumM)}),"економія на перевізниках (де вказано факт)"]);s.appendChild(mm);
+  var dl=$("carriers");if(dl){dl.innerHTML="";Object.keys(names).forEach(function(n){dl.appendChild(el("option",{value:n}));});}
+  renderAvg();renderUp();renderMonthly();if(!$("tab-car").hidden&&!$("tab-car").contains(document.activeElement))renderCar();applyMode();
+}
+function matchF(t){var q=norm($("fq").value),st=$("fs").value,a=$("fa").value,z=$("fz").value,d=(t.ts||"").slice(0,10);
+  if(st&&sOf(t)!==st)return false;if(a&&d<a)return false;if(z&&d>z)return false;
+  if(q){var h=norm([t.to,t.obl,t.cust,t.ord,t.carName,t.phone].join(" "));if(h.indexOf(q)<0)return false;}return true;}
+function repeatTrip(t){$("to").value=t.to||"";if(t.obl)$("obl").value=t.obl;$("km").value=t.km;$("w").value=t.w;
+  var ti=cfg.trucks.findIndex(function(x){return x.name===t.truck;});if(ti>=0)$("truck").value=ti;
+  $("cl").value=t.cust||"";$("ord").value="";$("car").value=t.carName||"";$("ph").value=t.phone||"";$("ld").value="";$("ud").value="";$("bo").value=t.bo||"";
+  showTab("calc");calc();window.scrollTo(0,0);}
+function renderUp(){var box=$("upc");if(!box)return;box.innerHTML="";
+  var today=new Date().toISOString().slice(0,10),lim=new Date(Date.now()+7*864e5).toISOString().slice(0,10),soonD=new Date(Date.now()+2*864e5).toISOString().slice(0,10);
+  var L=trips.filter(function(t){return t.ld&&t.ld>=today&&t.ld<=lim&&sOf(t)!==STAT[2];}).sort(function(a,b){return a.ld<b.ld?-1:1;});
+  if(!L.length)return;box.appendChild(el("h2",{textContent:"Найближчі рейси (7 днів)"}));
+  L.forEach(function(t){var soon=t.ld<=soonD&&sOf(t)===STAT[0];
+    box.appendChild(el("p",{className:"note"+(soon?" due":""),textContent:t.ld+" · "+(t.to||"—")+" · "+t.w+" т · "+sOf(t)+(soon?" — потрібен транспорт!":"")}));});
+  box.appendChild(el("div",{},[]));box.lastChild.style.height="12px";}
+function renderMonthly(){var box=$("mrep");if(!box)return;box.innerHTML="";var g={};
+  trips.forEach(function(t){var m=(t.ts||"").slice(0,7);if(!m)return;var x=g[m]=g[m]||{n:0,c:0,f:0,e:0},mid=((t.clientMin||t.client)+t.client)/2;x.n++;x.c+=mid;if(t.fact>0){x.f+=t.fact;x.e+=mid-t.fact;}});
+  var ks=Object.keys(g).sort().reverse();if(!ks.length)return;
+  var mx=Math.max.apply(null,ks.map(function(k){return g[k].c;}))||1,tb=el("tbody",{});
+  ks.forEach(function(k){var x=g[k],bar=el("div",{className:"bar"});bar.style.width=Math.max(4,x.c/mx*160)+"px";
+    tb.appendChild(el("tr",{},[el("td",{textContent:k}),el("td",{textContent:String(x.n)}),el("td",{textContent:fmt(x.c)}),el("td",{textContent:x.f?fmt(x.f):"—"}),el("td",{className:x.e<0?"neg":"pos",textContent:x.f?fmt(x.e):"—"}),el("td",{},[bar])]));});
+  var th=el("thead",{},[el("tr",{},["Місяць","Рейсів","Розрах. вартість","Факт перевізників","Економія",""].map(function(h){return el("th",{textContent:h});}))]);
+  box.appendChild(el("div",{className:"wrap"},[el("table",{},[th,tb])]));}
+function renderCar(){var tb=$("cbody");if(!tb)return;tb.innerHTML="";var g={};
+  trips.forEach(function(t){if(!t.carName)return;var x=g[t.carName]=g[t.carName]||{ph:"",n:0,s:0,sn:0,last:""};x.n++;if(t.phone)x.ph=t.phone;if(t.fact>0&&t.km>0){x.s+=t.fact/t.km;x.sn++;}var d=(t.ts||"").slice(0,10);if(d>x.last)x.last=d;});
+  var ks=Object.keys(g);$("cempty").hidden=ks.length>0;
+  ks.forEach(function(k){var x=g[k],ni=el("input",{type:"text",value:(cfg.carNotes||{})[k]||"",placeholder:"надійний, зриває терміни…"});ni.style.width="240px";
+    ni.addEventListener("input",function(){cfg.carNotes=cfg.carNotes||{};cfg.carNotes[k]=ni.value;saveCfg();});
+    tb.appendChild(el("tr",{},[el("td",{textContent:k}),el("td",{textContent:x.ph||"—"}),el("td",{textContent:String(x.n)}),el("td",{textContent:x.sn?(x.s/x.sn).toFixed(1)+" грн/км":"—"}),el("td",{textContent:x.last||"—"}),el("td",{},[ni])]));});}
+function renderAvg(){var tb=$("abody");if(!tb)return;tb.innerHTML="";var g={};
+  trips.forEach(function(t){if(t.fact>0&&t.km>0){var k=t.obl+"|"+t.truck;(g[k]=g[k]||{o:t.obl,tr:t.truck,n:0,s:0}).n++;g[k].s+=t.fact/t.km;}});
+  var ks=Object.keys(g);$("aempty").hidden=ks.length>0;
+  ks.forEach(function(k){var x=g[k],avg=x.s/x.n,ti=cfg.trucks.findIndex(function(t){return t.name===x.tr;}),own=ti>=0?((cfg.oblasts[x.o]||{rates:[]}).rates[ti]||0):0,diff=own?avg-own:null;
+    tb.appendChild(el("tr",{},[el("td",{textContent:x.o}),el("td",{textContent:x.tr}),el("td",{textContent:String(x.n)}),el("td",{textContent:avg.toFixed(1)+" грн/км"}),el("td",{textContent:own?own+" грн/км":"—"}),el("td",{className:diff>0?"neg":"pos",textContent:diff===null?"—":(diff>0?"+":"")+diff.toFixed(1)})]));});}
+function addTrip(){
+  var t={ts:new Date().toISOString(),to:$("to").value.trim(),obl:$("obl").value,km:+$("km").value||0,w:+$("w").value||0,
+    truck:(cfg.trucks[+$("truck").value]||{}).name||"",client:calcOut.client,clientMin:calcOut.clientMin,carrier:calcOut.carrier,carrierHi:calcOut.carrierHi,extra:calcOut.extra,margin:calcOut.margin,fact:0,
+    cust:$("cl").value.trim(),ord:$("ord").value.trim(),carName:$("car").value.trim(),phone:$("ph").value.trim(),status:STAT[0],ld:$("ld").value,ud:$("ud").value,bo:+$("bo").value||0};
+  if(tripsCol)return tripsCol.add(t);
+  t.id=String(Date.now());trips.unshift(t);lsSet("brickland-trips-v2",trips);renderHist();return Promise.resolve();}
+function updTrip(t,p){Object.assign(t,p);
+  if(tripsCol)return tripsCol.doc(t.id).update(p).catch(function(){});
+  lsSet("brickland-trips-v2",trips);renderHist();return Promise.resolve();}
+function delTrip(t){
+  if(tripsCol)return tripsCol.doc(t.id).delete().catch(function(){});
+  trips=trips.filter(function(x){return x.id!==t.id;});lsSet("brickland-trips-v2",trips);renderHist();return Promise.resolve();}
+
+/* ---------- distance ---------- */
+function norm(s){return String(s||"").trim().toLowerCase().replace(/['ʼ`]/g,"’");}
+var CMAP={};CITIES.forEach(function(c){CMAP[norm(c[0])]=c;});
+function hav(a,b,c,d){var r=Math.PI/180,x=Math.sin((c-a)*r/2),y=Math.sin((d-b)*r/2);
+  var h=x*x+Math.cos(a*r)*Math.cos(c*r)*y*y;return 12742*Math.asin(Math.sqrt(h));}
+function CP(raw){var k=norm(raw),pl=cfg.places||{};for(var n in pl){if(norm(n)===k)return pl[n];}return null;}
+function fillList(){var dl=$("cities");if(!dl)return;dl.innerHTML="";
+  CITIES.forEach(function(c){dl.appendChild(el("option",{value:c[0],label:c[1]}));});
+  Object.keys(cfg.places||{}).forEach(function(n){dl.appendChild(el("option",{value:n,label:cfg.places[n].obl}));});}
+function autoDist(){
+  var raw=$("to").value.trim(),c=CMAP[norm(raw)],w=CMAP[norm(cfg.warehouse)],note=$("dnote");
+  var ob=c?c[1]:$("obl").value,dest=raw?raw+", "+(ob.indexOf("м.")===0?"":ob+" область, ")+"Україна":"Україна";
+  $("gmap").href="https://www.google.com/maps/dir/?api=1&origin=48.424267,25.5058909&destination="+encodeURIComponent(dest)+"&travelmode=driving";
+  if(c&&w){
+    $("obl").value=c[1];
+    var saved=(cfg.dist||{})[c[0]],km=saved||Math.round(hav(w[2],w[3],c[2],c[3])*(cfg.roadK||1.25));
+    $("km").value=km;
+    note.textContent=saved?"Відстань від складу ("+w[0]+") по дорозі, збережена вручну: "+saved+" км.":"Відстань від складу ("+w[0]+") приблизна: по прямій × "+(cfg.roadK||1.25)+". Введіть точну відстань і натисніть «Запам’ятати».";
+  }else if(CP(raw)){var p=CP(raw);$("obl").value=p.obl;$("km").value=p.km;note.textContent="Збережена вручну відстань від складу ("+w[0]+"): "+p.km+" км.";}else note.textContent=raw?"Цього населеного пункту немає у списку. Оберіть область, введіть відстань (маршрут можна подивитись по посиланню Google Maps) і натисніть «Запам’ятати», і він додасться для всіх.":"";
+  calc();}
+/* ---------- theme ---------- */
+var TH=["light","auto","dark"];
+function setTheme(t){var r=document.documentElement;
+  if(t==="light"||t==="dark")r.setAttribute("data-theme",t);else{t="auto";r.removeAttribute("data-theme");}
+  document.querySelectorAll(".theme button").forEach(function(b,i){var on=b.dataset.th===t;b.setAttribute("aria-checked",on?"true":"false");b.tabIndex=on?0:-1;if(on)document.querySelector(".theme").style.setProperty("--i",i);});
+  try{localStorage.setItem("brickland-theme",t);}catch(e){}}
+document.querySelectorAll(".theme button").forEach(function(b){b.addEventListener("click",function(){setTheme(b.dataset.th);});
+  b.addEventListener("keydown",function(e){var i=TH.indexOf(b.dataset.th),d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;
+    if(!d)return;e.preventDefault();var n=TH[(i+d+3)%3];setTheme(n);document.querySelector('.theme button[data-th="'+n+'"]').focus();});});
+(function(){var t="auto";try{t=localStorage.getItem("brickland-theme")||"auto";}catch(e){}setTheme(t);})();
+
+/* ---------- events ---------- */
+$("pal").addEventListener("input",function(){$("w").value=+((+$("pal").value||0)*cfg.palW).toFixed(2);calc();});
+["to","km","w","truck","obl","src","bo"].forEach(function(id){$(id).addEventListener("input",calc);$(id).addEventListener("change",calc);});
+$("mgr").addEventListener("change",applyMode);
+document.querySelectorAll(".tabs button").forEach(function(b){b.addEventListener("click",function(){showTab(b.dataset.tab);});});
+$("saveTrip").addEventListener("click",function(){var btn=this;
+  if(!(+$("km").value>0))return;
+  addTrip().then(function(){btn.textContent="Збережено";setTimeout(function(){btn.textContent="Зберегти в історію";},1600);},function(){btn.textContent="Не вдалося зберегти";});});
+$("copy").addEventListener("click",function(){var btn=this,to=$("to").value.trim();
+  var txt="Доставка цегли"+(to?": "+to:"")+"\n"+$("obl").value+(($("obl").value.indexOf("м.")===0)?"":" обл.")+"\nВідстань: "+$("km").value+" км\nВага: "+$("w").value+" т\nВартість доставки: "+rangeTxt(calcOut.clientMin||calcOut.client||0,calcOut.client||0)+((+$("bo").value>0)?"\nРазом із замовленням: "+rangeTxt((+$("bo").value)+(calcOut.clientMin||calcOut.client||0),(+$("bo").value)+(calcOut.client||0)):"");
+  function done(ok){btn.textContent=ok?"Скопійовано":"Не вдалося скопіювати";setTimeout(function(){btn.textContent="Скопіювати для клієнта";},1800);}
+  try{navigator.clipboard.writeText(txt).then(function(){done(true);},function(){done(false);});}catch(e){done(false);}});
+
+fillList();
+$("saveKm").addEventListener("click",function(){var c=CMAP[norm($("to").value)],km=Math.round(+$("km").value);
+  var nm=$("to").value.trim();if(!nm||!(km>0)){$("dnote").textContent="Введіть назву населеного пункту й відстань.";return;}
+  if(!c){cfg.places=cfg.places||{};cfg.places[nm]={obl:$("obl").value,km:km};saveCfg();fillList();autoDist();return;}
+  cfg.dist=cfg.dist||{};cfg.dist[c[0]]=km;saveCfg();autoDist();});
+$("to").addEventListener("input",autoDist);$("to").addEventListener("change",autoDist);
+$("car").addEventListener("change",function(){var v=this.value.trim();if(!v||$("ph").value)return;var f=trips.filter(function(t){return t.carName===v&&t.phone;})[0];if(f)$("ph").value=f.phone;});
+$("xls").addEventListener("click",function(){var btn=this,rows=[["Дата","Куди","Область","км","т","Авто","Ціна від","Ціна до","Клієнт","№ замовлення","Перевізник","Телефон","Статус","Факт перевізника"]];
+  trips.forEach(function(t){rows.push([(t.ts||"").slice(0,10),t.to,t.obl,t.km,t.w,t.truck,t.clientMin||t.client,t.client,t.cust||"",t.ord||"",t.carName||"",t.phone||"",sOf(t),t.fact||""]);});
+  var txt=rows.map(function(r){return r.map(function(c){return String(c==null?"":c).replace(/[\t\n]/g," ");}).join("\t");}).join("\n");
+  function done(ok){btn.textContent=ok?"Скопійовано, вставте в Excel":"Не вдалося скопіювати";setTimeout(function(){btn.textContent="Копіювати таблицю для Excel";},2200);}
+  try{navigator.clipboard.writeText(txt).then(function(){done(true);},function(){done(false);});}catch(e){done(false);}});
+["fq","fs","fa","fz"].forEach(function(id){$(id).addEventListener("input",renderHist);$(id).addEventListener("change",renderHist);});
+$("ctext").addEventListener("click",function(){var btn=this,ob=$("obl").value,ld=$("ld").value,ud=$("ud").value,tr=cfg.trucks[+$("truck").value]||{};
+  var txt="Доставка цегли\nЗавантаження: Хутір-Будилів, Івано-Франківська обл."+(ld?", "+ld:"")+"\nРозвантаження: "+($("to").value.trim()||"—")+", "+ob+(ob.indexOf("м.")===0?"":" обл.")+(ud?", "+ud:"")+"\nВідстань: "+$("km").value+" км\nВага: "+$("w").value+" т ("+$("pal").value+" піддонів)\nАвто: "+(tr.name||"")+"\nПропонована ціна: "+((calcOut.carrierHi>calcOut.carrier)?"до "+fmt(calcOut.carrierHi):fmt(calcOut.carrier||0));
+  function done(ok){btn.textContent=ok?"Скопійовано":"Не вдалося скопіювати";setTimeout(function(){btn.textContent="Скопіювати текст для перевізника";},1800);}
+  try{navigator.clipboard.writeText(txt).then(function(){done(true);},function(){done(false);});}catch(e){done(false);}});
+/* ---------- order weight ---------- */
+var ordRows=[],ordTot=0,wtImg=null,sampleFn=null;
+function prod(n){return (cfg.products||[]).filter(function(p){return p.name===n;})[0];}
+function renderOrder(){var tb=$("wt-body");if(!tb)return;tb.innerHTML="";var tot=0;
+  ordRows.forEach(function(r,i){var pr=prod(r.pn),kgu=pr?pr.kg:0,rw=(r.qty||0)*kgu;tot+=rw;
+    var sel=el("select",{className:"wide"});sel.appendChild(el("option",{value:"",textContent:"— оберіть позицію —"}));
+    (cfg.products||[]).forEach(function(p){sel.appendChild(el("option",{value:p.name,textContent:p.name}));});
+    sel.value=r.pn||"";sel.addEventListener("change",function(){r.pn=sel.value;renderOrder();});
+    var q=el("input",{type:"number",min:0,step:"any",value:r.qty||""});q.addEventListener("change",function(){r.qty=+q.value||0;renderOrder();});
+    var un=pr?pr.unit:(r.unit||"—");if(pr&&r.unit&&norm(r.unit)!==norm(pr.unit))un+=" ⚠ у замовленні: "+r.unit;
+    var d=el("button",{type:"button",textContent:"Видалити"});d.addEventListener("click",function(){ordRows.splice(i,1);renderOrder();});
+    var nm=el("td",{},[sel]);if(r.line)nm.appendChild(el("div",{className:"note",textContent:"у замовленні: "+r.line}));
+    tb.appendChild(el("tr",{},[nm,el("td",{},[q]),el("td",{textContent:un}),el("td",{textContent:pr?String(pr.kg):"—"}),el("td",{className:pr?"":"neg",textContent:pr?Math.round(rw).toLocaleString("uk-UA"):"немає в довіднику"}),el("td",{},[d])]));});
+  ordTot=tot;$("wt-kg").textContent=Math.round(tot).toLocaleString("uk-UA")+" кг";$("wt-t").textContent=(tot/1000).toFixed(2)+" т";}
+function renderCatalog(){var tb=$("cat-body");if(!tb)return;tb.innerHTML="";
+  (cfg.products||[]).forEach(function(p,i){
+    var n=el("input",{type:"text",value:p.name,className:"wide"}),u=el("input",{type:"text",value:p.unit||"",placeholder:"шт / піддон"}),k=el("input",{type:"number",min:0,step:"any",value:p.kg||""});
+    u.style.width="100px";k.style.width="100px";
+    n.addEventListener("input",function(){p.name=n.value;saveCfg();});n.addEventListener("change",renderOrder);
+    u.addEventListener("input",function(){p.unit=u.value;saveCfg();});u.addEventListener("change",renderOrder);
+    k.addEventListener("input",function(){p.kg=+k.value||0;saveCfg();});k.addEventListener("change",renderOrder);
+    var d=el("button",{type:"button",textContent:"Видалити"});d.addEventListener("click",function(){cfg.products.splice(i,1);saveCfg();renderCatalog();});
+    tb.appendChild(el("tr",{},[el("td",{},[n]),el("td",{},[u]),el("td",{},[k]),el("td",{},[d])]));});
+  renderOrder();}
+function shrink(f){return new Promise(function(res){var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){var k=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(function(b){res(b||f);},"image/jpeg",0.88);};im.onerror=function(){res(f);};im.src=fr.result;};fr.onerror=function(){res(f);};fr.readAsDataURL(f);});}
+function setImg(f){wtImg=f;var fr=new FileReader();fr.onload=function(){var im=$("wt-img");im.src=fr.result;im.hidden=false;};fr.readAsDataURL(f);$("wt-msg").textContent="";}
+async function initSample(){try{if(window.claude&&claude.use){sampleFn=await claude.use("sample");if(sampleFn&&sampleFn.limits){var L=await sampleFn.limits();if(!L||!L.images)sampleFn=null;}}}catch(e){sampleFn=null;}
+  $("wt-ai").hidden=!sampleFn;}
+$("wt-file").addEventListener("change",function(){var f=this.files[0];if(f)setImg(f);});
+document.addEventListener("paste",function(e){if($("tab-wt").hidden)return;var fs=e.clipboardData&&e.clipboardData.files;if(fs&&fs[0]&&/^image\//.test(fs[0].type))setImg(fs[0]);});
+$("wt-add").addEventListener("click",function(){ordRows.push({pn:"",qty:0,unit:""});renderOrder();});
+$("wt-send").addEventListener("click",function(){if(!(ordTot>0))return;$("w").value=+(ordTot/1000).toFixed(2);$("pal").value="";calc();showTab("calc");window.scrollTo(0,0);});
+$("cat-add").addEventListener("click",function(){cfg.products=cfg.products||[];cfg.products.push({name:"",unit:"шт",kg:0});saveCfg();renderCatalog();});
+$("cat-bulk-btn").addEventListener("click",function(){cfg.products=cfg.products||[];
+  $("cat-bulk").value.split("\n").forEach(function(l){var a=l.split(/[|;\t]/).map(function(x){return x.trim();});if(a.length<3||!a[0])return;var kg=parseFloat(a[2].replace(",","."));if(!(kg>=0))return;
+    var ex=prod(a[0]);if(ex){ex.unit=a[1];ex.kg=kg;}else cfg.products.push({name:a[0],unit:a[1],kg:kg});});
+  $("cat-bulk").value="";saveCfg();renderCatalog();});
+$("wt-run").addEventListener("click",async function(){var msg=$("wt-msg"),btn=this;
+  if(!sampleFn){msg.textContent="Розпізнавання скриншота недоступне. Додайте позиції вручну.";return;}
+  if(!wtImg){msg.textContent="Спершу додайте скриншот замовлення.";return;}
+  if(!(cfg.products||[]).length){msg.textContent="Спершу додайте позиції у «Довідник ваги позицій» нижче.";return;}
+  btn.disabled=true;msg.textContent="Розпізнаю…";
+  try{var blob=await shrink(wtImg),list=cfg.products.map(function(p,i){return i+". "+p.name+" ("+(p.unit||"")+")";}).join("\n");
+    var q="На зображенні замовлення з товарними позиціями й кількістю. Знайди кожну товарну позицію та її кількість. Для кожної обери найближчу відповідність зі списку нижче (за номером) або null, якщо відповідності немає. Ціни й суми ігноруй. Назви будуть схожі, тому точно розрізняй MODERN і MODERN ECO, SENTEX PRiME і SENTEX SLIM. Регістр букв і слово «цегла» на збіг не впливають. Не вигадуй позицій, яких немає на зображенні.\nСписок позицій:\n"+list+"\nВідповідь: ЛИШЕ JSON-масив без пояснень і без markdown у форматі [{\"line\":\"текст позиції зі скриншота\",\"id\":число або null,\"qty\":число,\"unit\":\"одиниця зі скриншота\"}]";
+    var data=await sampleFn.json(q,{images:[blob]});
+    if(!Array.isArray(data))throw {code:"bad",message:"Неочікувана відповідь"};
+    ordRows=data.map(function(r){var pr=(r&&typeof r.id==="number")?cfg.products[r.id]:null;return {pn:pr?pr.name:"",line:String(r&&r.line||""),qty:+(r&&r.qty)||0,unit:String(r&&r.unit||"")};});
+    renderOrder();var miss=ordRows.filter(function(r){return !r.pn;}).length;
+    msg.textContent="Розпізнано позицій: "+ordRows.length+(miss?". Не знайдено в довіднику: "+miss+" (оберіть їх вручну або додайте в довідник)":".")+" Перевірте кількість перед передачею ваги.";
+  }catch(e){msg.textContent=e&&e.code==="not_granted"?"Ви не дозволили використання Claude для цієї сторінки.":e&&e.code==="rate_limited"?"Забагато запитів. Спробуйте за хвилину.":"Не вдалося розпізнати скриншот. Додайте позиції вручну.";}
+  finally{btn.disabled=false;}});
+renderCfg(true);calc();renderHist();applyMode();init();initSample();
+
+/* ---------- PWA / offline ---------- */
+if('serviceWorker' in navigator){
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('./sw.js').catch(function(){});
+  });
+}
+</script>
+</body>
+</html>
